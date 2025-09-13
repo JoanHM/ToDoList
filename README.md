@@ -1,7 +1,4 @@
 # ToDoList API
-
-Una aplicació senzilla de llista de tasques desenvolupada amb Spring Boot i Java.
-
 ## Descripció
 
 Aquesta aplicació permet gestionar tasques amb les següents funcionalitats:
