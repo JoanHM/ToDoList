@@ -5,44 +5,49 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.stream.Collectors;
 
+//Servei que conté tota la lògica
+//Aquí es validen les dades, les regles i es coordina amb el repositori
 @Service
 public class TaskService {
-    private final TaskRepository repo;
-
-    public TaskService(TaskRepository repo) {
-        this.repo = repo;
+    private final TaskRepository taskRepository;  
+    
+    // Constructor que rep el repositori
+    public TaskService(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
     }
 
-    public Task addTask(String title, LocalDate lDate) {
+    // Crea una nova tasca amb validacions comprovant que el títol no estigui buit ni repetit
+    // També revisa que la data no sigui en passat
+    public Task createTask(String title, LocalDate dueDate) {
         if (title == null || title.trim().isEmpty()) {
             throw new IllegalArgumentException("El títol és obligatori");
         }
         
-        boolean exists = repo.findAll().stream()
-            .anyMatch(task -> task.getTitle().equalsIgnoreCase(title));
-        if (exists) {
+        if (taskRepository.existsByTitleIgnoreCase(title)) {
             throw new IllegalArgumentException("Ja existeix una tasca amb aquest títol");
         }
 
-        if (lDate != null && lDate.isBefore(LocalDate.now())) {
+        if (dueDate != null && dueDate.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("La data límit no pot ser anterior a avui");
         }
         
-        return repo.addTask(title, lDate);
+        return taskRepository.createTask(title, dueDate);
     }
-
+    // Obté totes les tasques del sistema
     public List<Task> listTasks() {
-        return repo.findAll();
+        return taskRepository.findAll();
     }
 
+    // Obté les tasques filtrades pel seu estat
     public List<Task> listTasksByStatus(boolean completed) {
-        return repo.findAll().stream()
+        return taskRepository.findAll().stream()
             .filter(task -> task.isCompleted() == completed)
             .collect(Collectors.toList());
     }
     
-    public Task markCompleted(Long id) {
-        Task task = repo.findById(id);
+    // Marca la tasca com a completada
+    public Task completeTask(Long id) {  
+        Task task = taskRepository.findById(id);
         if (task == null) {
             throw new IllegalArgumentException("No s'ha trobat la tasca amb id " + id);
         }
